@@ -1684,6 +1684,25 @@ sub GetRequestTimeRange {
 }
 
 #------------------------------------------------------------------------------
+# Function:     Split a browser id into what SortBrowsers compares
+# Parameters:	Browser id (example: chrome120.0)
+# Input:        %BrowsersFamily
+# Output:		None
+# Return:		Reference to an array: family, then the parts of the version
+#------------------------------------------------------------------------------
+use vars qw/ %BrowserSortKey /;
+sub GetBrowserSortKey {
+	my $browser = shift;
+	foreach my $family ( keys %BrowsersFamily ) {
+		if ( $browser =~ /^$family/i ) {
+			my ( $name, $ver ) = $browser =~ m/^(\D+)([\d\.]+)?$/;
+			return [ $name, split( /\./, defined $ver ? $ver : '' ) ];
+		}
+	}
+	return [$browser];
+}
+
+#------------------------------------------------------------------------------
 # Function:     Compare two browsers version
 # Parameters:	$a
 # Input:        None
@@ -1691,24 +1710,9 @@ sub GetRequestTimeRange {
 # Return:		-1, 0, 1
 #------------------------------------------------------------------------------
 sub SortBrowsers {
-	my $a_family = $a;
-	my @a_ver    = ();
-	foreach my $family ( keys %BrowsersFamily ) {
-		if ( $a =~ /^$family/i ) {
-			$a =~ m/^(\D+)([\d\.]+)?$/;
-			$a_family = $1;
-			@a_ver = split( /\./, $2 );
-		}
-	}
-	my $b_family = $b;
-	my @b_ver    = ();
-	foreach my $family ( keys %BrowsersFamily ) {
-		if ( $b =~ /^$family/i ) {
-			$b =~ m/^(\D+)([\d\.]+)?$/;
-			$b_family = $1;
-			@b_ver = split( /\./, $2 );
-		}
-	}
+	# Work out each browser's family and version once, not at every comparison
+	my ( $a_family, @a_ver ) = @{ $BrowserSortKey{$a} ||= &GetBrowserSortKey($a) };
+	my ( $b_family, @b_ver ) = @{ $BrowserSortKey{$b} ||= &GetBrowserSortKey($b) };
 
 	my $compare = 0;
 	my $done    = 0;
@@ -11255,7 +11259,8 @@ sub HTMLShowBrowserDetail{
 		}
 	}
 
-	# Write records grouped in a browser family
+	# Write records grouped in a browser family (sorted once here, not once per family)
+	my @sortedbrowsers = reverse sort SortBrowsers keys %_browser_h;
 	foreach my $family (
 		sort { $BrowsersFamily{$a} <=> $BrowsersFamily{$b} }
 		keys %BrowsersFamily
@@ -11274,7 +11279,7 @@ sub HTMLShowBrowserDetail{
 		my $familyheadershown = 0;
 
 		#foreach my $key ( reverse sort keys %_browser_h ) {
-		foreach my $key ( reverse sort SortBrowsers keys %_browser_h ) {
+		foreach my $key (@sortedbrowsers) {
 			if ( $key =~ /^$family(.*)/i ) {
 				if ( !$familyheadershown ) {
 					print
