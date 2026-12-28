@@ -11228,18 +11228,19 @@ sub HTMLShowBrowserDetail{
 	my $total_h = 0;
 	my $total_p = 0;
 	my $count = 0;
-	&BuildKeyList( MinimumButNoZero( scalar keys %_browser_h, 500 ),
-		1, \%_browser_h, \%_browser_p );
+	my $maxversions = 50;    # Versions listed per family (most hits first), the rest is added up in one line
 	my %keysinkeylist = ();
 	my $max_h = 1;
 	my $max_p = 1;
 
-	# Count total by family
+	# Count total by family, over all browsers
+	my %versionsoffamily = ();
+	my %other_h          = ();
 	my %totalfamily_h = ();
 	my %totalfamily_p = ();
 	my $TotalFamily_h = 0;
 	my $TotalFamily_p = 0;
-  BROWSERLOOP: foreach my $key (@keylist) {
+  BROWSERLOOP: foreach my $key ( keys %_browser_h ) {
 		$total_h += $_browser_h{$key};
 		if ( $_browser_h{$key} > $max_h ) {
 			$max_h = $_browser_h{$key};
@@ -11254,13 +11255,14 @@ sub HTMLShowBrowserDetail{
 				$totalfamily_p{$family} += $_browser_p{$key};
 				$TotalFamily_h          += $_browser_h{$key};
 				$TotalFamily_p          += $_browser_p{$key};
+				push @{ $versionsoffamily{$family} }, $key;
 				next BROWSERLOOP;
 			}
 		}
+		$other_h{$key} = $_browser_h{$key};
 	}
 
-	# Write records grouped in a browser family (sorted once here, not once per family)
-	my @sortedbrowsers = reverse sort SortBrowsers keys %_browser_h;
+	# Write records grouped in a browser family
 	foreach my $family (
 		sort { $BrowsersFamily{$a} <=> $BrowsersFamily{$b} }
 		keys %BrowsersFamily
@@ -11278,8 +11280,24 @@ sub HTMLShowBrowserDetail{
 		}
 		my $familyheadershown = 0;
 
-		#foreach my $key ( reverse sort keys %_browser_h ) {
-		foreach my $key (@sortedbrowsers) {
+		# Keep the versions with most hits, then list those by version
+		my @versions = @{ $versionsoffamily{$family} || [] };
+		my $nbhidden = 0;
+		my $hidden_h = $totalfamily_h{$family} || 0;
+		my $hidden_p = $totalfamily_p{$family} || 0;
+		if ( scalar @versions > $maxversions ) {
+			$nbhidden = scalar(@versions) - $maxversions;
+			@versions = (
+				sort { $_browser_h{$b} <=> $_browser_h{$a} || $a cmp $b }
+				  @versions
+			)[ 0 .. $maxversions - 1 ];
+			foreach my $key (@versions) {
+				$hidden_h -= $_browser_h{$key};
+				$hidden_p -= $_browser_p{$key} || 0;
+			}
+		}
+
+		foreach my $key ( reverse sort SortBrowsers @versions ) {
 			if ( $key =~ /^$family(.*)/i ) {
 				if ( !$familyheadershown ) {
 					print
@@ -11359,10 +11377,20 @@ sub HTMLShowBrowserDetail{
 				$count++;
 			}
 		}
+		if ($nbhidden) {
+			my $p_h = $total_h ? ( int( $hidden_h / $total_h * 1000 ) / 10 ) . " %" : '&nbsp;';
+			my $p_p = $total_p ? ( int( $hidden_p / $total_p * 1000 ) / 10 ) . " %" : '&nbsp;';
+			print "<tr><td>&nbsp;</td><td class=\"aws\"><span style=\"color: #$color_other\">"
+			  . ucfirst($family) . ": $Message[2] (" . Format_Number($nbhidden) . ")</span></td><td>&nbsp;</td>";
+			print "<td>" . Format_Number($hidden_p) . "</td><td>$p_p</td>";
+			print "<td>" . Format_Number($hidden_h) . "</td><td>$p_h</td><td>&nbsp;</td></tr>\n";
+		}
 	}
 
 	# Write other records
 	my $familyheadershown = 0;
+	&BuildKeyList( MinimumButNoZero( scalar keys %other_h, 500 ),
+		1, \%other_h, \%_browser_p );
 	foreach my $key (@keylist) {
 		if ( $keysinkeylist{$key} ) { next; }
 		if ( !$familyheadershown )  {
