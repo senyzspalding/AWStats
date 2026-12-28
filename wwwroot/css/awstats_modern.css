@@ -1,0 +1,131 @@
+/* A modern look for AWStats 7.9 and 8.0 report pages. No changes to AWStats itself are needed.
+ *
+ * Use:  1. Put this file where the web server can serve it.
+ *       2. In the site's AWStats config:
+ *            StyleSheet="/path/awstats_modern.css"
+ *            HTMLHeadSection="<meta name='viewport' content='width=device-width, initial-scale=1' />"
+ *       3. To change the colours for one site, edit the variables below, or load a second stylesheet after this one.
+ *
+ * The [bgcolor=...] rules match AWStats' default color_* settings, so leave those settings at their defaults.
+ */
+:root {
+  --aw-accent: #1f3fd0;        /* links, focus */
+  --aw-head: #14213d;          /* page heading band */
+  --aw-head-text: #ffffff;
+  --aw-page: #f3f5f9;          /* page background */
+  --aw-card: #ffffff;
+  --aw-text: #1d2433;
+  --aw-muted: #566072;
+  --aw-line: #e1e5ec;
+  --aw-soft: #f6f8fb;
+  /* one colour per measure: the bar, and a pale tint for its column heading */
+  --aw-visitors: #d9730d;   --aw-visitors-bg: #fdebd9;
+  --aw-visits: #b8920a;     --aw-visits-bg: #fbf3cf;
+  --aw-pages: #3355dd;      --aw-pages-bg: #e1e7fd;
+  --aw-hits: #1392ad;       --aw-hits-bg: #d9f2f8;
+  --aw-bytes: #138669;      --aw-bytes-bg: #d7f3ea;
+  --aw-other: #7c4dbd;      --aw-other-bg: #ede4f9;
+  --aw-font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+body { margin: 0 auto !important; padding: 1.25rem 1.25rem 3rem; max-width: 76rem; background: var(--aw-page);
+  color: var(--aw-text); font: 15px/1.5 var(--aw-font); }
+body > br { display: none; }
+body > span { display: block; margin: -.75rem 0 1.5rem; color: var(--aw-muted) !important; font: 13px/1.5 var(--aw-font) !important; }
+a, a:link, a:visited { color: var(--aw-accent); font: inherit; text-decoration: none; }
+a:hover { color: var(--aw-accent); text-decoration: underline; }
+a:focus-visible { outline: 3px solid var(--aw-accent); outline-offset: 2px; border-radius: 3px; }
+a[name] { display: block; height: 0; overflow: hidden; scroll-margin-top: 1rem; }
+
+/* cells */
+th, td, th.aws, td.aws, td.awsm { border: 0; padding: .45rem .7rem; color: var(--aw-text); font: 14px/1.4 var(--aw-font); text-align: center; }
+td.aws, th.aws, td.awsm { text-align: left; }
+th, th.aws { font-weight: 600; }
+td { font-variant-numeric: tabular-nums; }
+.currentday { font-weight: 700; }
+
+/* each report block is a card */
+table.aws_border { display: block; width: 100%; margin: 0 0 1.5rem; padding: 0; background: var(--aw-card); border: 1px solid var(--aw-line);
+  border-radius: 10px; border-collapse: separate; border-spacing: 0; box-shadow: 0 1px 3px rgba(20, 33, 61, .07); overflow-x: auto; }
+table.aws_border > tbody { display: table; width: 100%; }
+table.aws_border > tbody > tr > td { padding: 0; }
+table.aws_border > tbody > tr > td.aws_title { width: auto; padding: .85rem 1.1rem; background: none; border-bottom: 1px solid var(--aw-line);
+  color: var(--aw-text); font: 600 17px/1.35 var(--aw-font); text-align: left; }
+.aws_title a { font-size: 14px; font-weight: 500; }
+td.aws_blank { display: none; }
+table.aws_data { width: 100%; background: none; border: 0; border-collapse: collapse; }
+table.aws_data > tbody > tr > td, table.aws_data > tbody > tr > th { border-bottom: 1px solid var(--aw-line); }
+table.aws_data > tbody > tr:last-child > td { border-bottom: 0; }
+table.aws_data > tbody > tr:hover > td:not([bgcolor]) { background: var(--aw-soft); }
+table.aws_data table { border-collapse: collapse; }
+table.aws_data table td { padding: .3rem .6rem; }
+table.aws_data td.aws { min-width: 8rem; overflow-wrap: anywhere; }
+
+/* charts: tables of small images, turned into flat bars */
+table.aws_data center { padding: 1rem .5rem; }
+table.aws_data center table { margin: 0 auto; }
+table.aws_data center table + br + table, table.aws_data center table + table { margin-top: 1rem; }
+table.aws_data center table:not(:first-of-type) td { white-space: nowrap; }
+table.aws_data center + br, table.aws_data center > br { display: none; }
+table.aws_data center tr[valign="bottom"] > td { padding: 0 1px; vertical-align: bottom; white-space: nowrap; }
+table.aws_data center table:first-of-type tr:not([valign="bottom"]) > td { padding: .3rem 2px; font-size: 12px; }
+img[src*="/other/vu."], img[src*="/other/vv."], img[src*="/other/vp."], img[src*="/other/vh."], img[src*="/other/vk."] {
+  object-position: -9999px 0; border-radius: 2px 2px 0 0; vertical-align: bottom; }
+img[src*="/other/hu."], img[src*="/other/hv."], img[src*="/other/hp."], img[src*="/other/hh."], img[src*="/other/hk."],
+img[src*="/other/he."], img[src*="/other/hx."] {
+  object-position: -9999px 0; height: 7px; margin: 1px 0; border-radius: 0 3px 3px 0; vertical-align: middle; }
+img[src*="/other/vu."], img[src*="/other/hu."] { background: var(--aw-visitors); }
+img[src*="/other/vv."], img[src*="/other/hv."] { background: var(--aw-visits); }
+img[src*="/other/vp."], img[src*="/other/hp."] { background: var(--aw-pages); }
+img[src*="/other/vh."], img[src*="/other/hh."] { background: var(--aw-hits); }
+img[src*="/other/vk."], img[src*="/other/hk."] { background: var(--aw-bytes); }
+img[src*="/other/he."], img[src*="/other/hx."] { background: var(--aw-other); }
+
+/* column headings: a pale tint and a coloured rule instead of a solid block */
+[bgcolor="#ECECEC" i], [bgcolor="#CCCCDD" i] { background: var(--aw-soft); }
+[bgcolor="#EAEAEA" i] { background: #eef1f6; }
+[bgcolor="#FFAA66" i] { background: var(--aw-visitors-bg); box-shadow: inset 0 -3px var(--aw-visitors); }
+[bgcolor="#F4F090" i] { background: var(--aw-visits-bg);   box-shadow: inset 0 -3px var(--aw-visits); }
+[bgcolor="#4477DD" i] { background: var(--aw-pages-bg);    box-shadow: inset 0 -3px var(--aw-pages); }
+[bgcolor="#66DDEE" i] { background: var(--aw-hits-bg);     box-shadow: inset 0 -3px var(--aw-hits); }
+[bgcolor="#2EA495" i] { background: var(--aw-bytes-bg);    box-shadow: inset 0 -3px var(--aw-bytes); }
+[bgcolor="#8888DD" i], [bgcolor="#CEC2E8" i], [bgcolor="#C1B2E2" i] { background: var(--aw-other-bg); box-shadow: inset 0 -3px var(--aw-other); }
+td[bgcolor], th[bgcolor] { font-weight: 600; }
+
+/* page heading */
+form[name="FormDateFilter"] { padding: 0 0 1.25rem !important; }
+form[name="FormDateFilter"] table.aws_border { margin: 0; padding: 1rem .6rem; background: var(--aw-head); border: 0; }
+form[name="FormDateFilter"] td, form[name="FormDateFilter"] td.aws { border: 0 !important; background: none !important; color: var(--aw-head-text); padding: .15rem .6rem; }
+form[name="FormDateFilter"] td.aws:first-child { width: 11rem; }
+form[name="FormDateFilter"] td.aws:first-child b { font-weight: 400; }
+form[name="FormDateFilter"] span { font-size: 15px !important; }
+form[name="FormDateFilter"] table.aws_data > tbody > tr:first-child span { font-size: 22px !important; font-weight: 700; }
+form[name="FormDateFilter"] img { display: none; }
+
+/* contents menu */
+body > table:not(.aws_border, :has(.aws_border)) { width: 100%; margin: 0 0 1.5rem; padding: .6rem; background: var(--aw-card); border: 1px solid var(--aw-line); border-radius: 10px; border-spacing: 0; }
+body > table:not(.aws_border, :has(.aws_border)) td.awsm { padding: .3rem .6rem; vertical-align: baseline; line-height: 1.8; }
+body > table:not(.aws_border, :has(.aws_border)) td.awsm:first-child { width: 7.5rem; color: var(--aw-muted); }
+body > table:not(.aws_border, :has(.aws_border)) a { display: inline-block; margin-right: .5rem; }
+
+/* the two search cards AWStats puts side by side */
+body > table:has(.aws_border), body > table:has(.aws_border) > tbody { display: block; width: 100%; }
+body > table:has(.aws_border) > tbody > tr { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr)); gap: 0 1.5rem; }
+body > table:has(.aws_border) > tbody > tr > td { width: auto; min-width: 0; padding: 0; }
+body > table:has(.aws_border) > tbody > tr > td:not(:has(.aws_border)) { display: none; }
+
+@media (max-width: 48rem) {
+  body { padding: .75rem .75rem 2rem; }
+  th, td, th.aws, td.aws { padding: .4rem .5rem; font-size: 13px; }
+  form[name="FormDateFilter"] td.aws:first-child { width: auto; }
+  body > table:not(.aws_border, :has(.aws_border)) td.awsm { display: block; width: auto !important; padding: .15rem .4rem; }
+}
+@media print {
+  body { max-width: none; padding: 0; background: #fff; font-size: 11px; }
+  body > table:not(.aws_border, :has(.aws_border)) { display: none; }
+  table.aws_border { box-shadow: none; break-inside: avoid-page; }
+  img, [bgcolor], form[name="FormDateFilter"] table { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+}
